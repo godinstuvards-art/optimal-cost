@@ -1,0 +1,52 @@
+public class MatrixChainMultiplication {
+
+    // Function to find the minimum number of scalar multiplications needed
+    public static int matrixChainOrder(int[] p) {
+        int n = p.length - 1;
+        
+        // m[i][j] stores the minimum number of scalar multiplications needed 
+        // to compute the matrix A[i..j]
+        int[][] m = new int[n + 1][n + 1];
+
+        // s[i][j] stores the optimal split index k
+        int[][] s = new int[n + 1][n + 1];
+
+        // Cost is zero when multiplying one matrix (length = 1)
+        for (int i = 1; i <= n; i++) {
+            m[i][i] = 0;
+        }
+
+        // L is the chain length, ranging from 2 to n
+        for (int L = 2; L <= n; L++) {
+            for (int i = 1; i <= n - L + 1; i++) {
+                int j = i + L - 1;
+                m[i][j] = Integer.MAX_VALUE;
+
+                // k is the splitting point from i to j-1
+                for (int k = i; k <= j - 1; k++) {
+                    // cost = cost(left sub-chain) + cost(right sub-chain) + cost of multiplying results
+                    int cost = m[i][k] + m[k + 1][j] + p[i - 1] * p[k] * p[j];
+
+                    if (cost < m[i][j]) {
+                        m[i][j] = cost;
+                        s[i][j] = k;
+                    }
+                }
+            }
+        }
+
+        // Return the minimum cost for multiplying matrices from A1 to An
+        return m[1][n];
+    }
+
+    public static void main(String[] args) {
+        // Dimensions of matrices: 
+        // A1 = 10 x 30, A2 = 30 x 5, A3 = 5 x 60
+        int[] dimensions = {10, 30, 5, 60};
+
+        int minCost = matrixChainOrder(dimensions);
+
+        System.out.println("Matrix Dimensions: {10, 30, 5, 60}");
+        System.out.println("Minimum number of scalar multiplications: " + minCost);
+    }
+}
